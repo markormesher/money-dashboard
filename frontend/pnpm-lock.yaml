@@ -226,8 +226,8 @@ importers:
         specifier: 2.17.0
         version: 2.17.0(@bufbuild/protobuf@2.17.0)
       '@markormesher/biome-config':
-        specifier: github:markormesher/biome-config#semver:v0.3.17
-        version: https://codeload.github.com/markormesher/biome-config/tar.gz/efa8a54f00f62012c58070300f0146b145fea49e
+        specifier: github:markormesher/biome-config#semver:v0.3.18
+        version: https://codeload.github.com/markormesher/biome-config/tar.gz/1aad59d012e918897648de12aa14ca66a59be1db
       '@tsconfig/strictest':
         specifier: 2.0.9
         version: 2.0.9
@@ -398,8 +398,8 @@ packages:
   '@kurkle/color@0.6.6':
     resolution: {integrity: sha512-Bd1NjGyoe27ExXRIBu13YymFP6k/wFxpUkX97Z3RlofLFV43nECB2G8vETZzcZzz2Ct2oRzwYElX65lxyi5UNg==}
 
-  '@markormesher/biome-config@https://codeload.github.com/markormesher/biome-config/tar.gz/efa8a54f00f62012c58070300f0146b145fea49e':
-    resolution: {gitHosted: true, integrity: sha512-qWJWMTntLFcvabLbBhjYvmuB+wsjFieNjmDmCkYqb33PwerQ8olPZAmhv+YNofFINPrU6544QqBpl+lLNWoXxw==, tarball: https://codeload.github.com/markormesher/biome-config/tar.gz/efa8a54f00f62012c58070300f0146b145fea49e}
+  '@markormesher/biome-config@https://codeload.github.com/markormesher/biome-config/tar.gz/1aad59d012e918897648de12aa14ca66a59be1db':
+    resolution: {gitHosted: true, integrity: sha512-k48GUlAODie81acK5gYux+JP6uXuh3+XCMiRcCv2gflF43hWxOEm6gEVjLgXeJMFX244iIWIxmuX7xGkXwr0QQ==, tarball: https://codeload.github.com/markormesher/biome-config/tar.gz/1aad59d012e918897648de12aa14ca66a59be1db}
     version: 0.0.0
 
   '@oxc-project/types@0.161.0':
@@ -1005,7 +1005,7 @@ snapshots:
 
   '@kurkle/color@0.6.6': {}
 
-  '@markormesher/biome-config@https://codeload.github.com/markormesher/biome-config/tar.gz/efa8a54f00f62012c58070300f0146b145fea49e': {}
+  '@markormesher/biome-config@https://codeload.github.com/markormesher/biome-config/tar.gz/1aad59d012e918897648de12aa14ca66a59be1db': {}
 
   '@oxc-project/types@0.161.0': {}
 
