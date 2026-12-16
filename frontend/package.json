@@ -18,7 +18,7 @@
     "@markormesher/biome-config": "github:markormesher/biome-config#semver:v0.3.18",
     "@tsconfig/strictest": "2.0.9",
     "@types/node": "26.6.12",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "ts-proto": "2.25.0",
     "typescript": "7.0.2",
