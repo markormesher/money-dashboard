@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/markormesher/money-dashboard/internal/api"
 	"github.com/markormesher/money-dashboard/internal/api_gen/moneydashboard/v4/mdv4connect"
@@ -58,6 +59,7 @@ func main() {
 	mdv4connect.RegisterMDRateServiceHandler(connectServer, apiServer)
 	mdv4connect.RegisterMDTransactionServiceHandler(connectServer, apiServer)
 	mdv4connect.RegisterMDUserServiceHandler(connectServer, apiServer)
+	connecthttp.Mount(mux, connectServer)
 
 	// frontend server
 	spaServer := spa.SinglePageApp{
