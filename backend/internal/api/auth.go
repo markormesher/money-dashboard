@@ -4,13 +4,18 @@ import (
 	"context"
 	"fmt"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"github.com/markormesher/money-dashboard/internal/schema"
 )
 
-func (s *apiServer) getReqUser(ctx context.Context, req connect.AnyRequest) (schema.User, error) {
-	extUsername := req.Header().Get("remote-user")
-	extName := req.Header().Get("remote-name")
+func (s *apiServer) getReqUser(ctx context.Context) (schema.User, error) {
+	info, ok := connect.CallInfoForServerContext(ctx)
+	if !ok {
+		return schema.User{}, fmt.Errorf("no server call details")
+	}
+
+	extUsername := info.RequestHeader().Get("remote-user")
+	extName := info.RequestHeader().Get("remote-name")
 
 	if extUsername == "" || extName == "" {
 		if s.core.Config.DevMode {

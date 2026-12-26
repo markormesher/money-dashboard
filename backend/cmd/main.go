@@ -6,7 +6,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/gorilla/mux"
+	"connectrpc.com/connect/v2"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/markormesher/money-dashboard/internal/api"
 	"github.com/markormesher/money-dashboard/internal/api_gen/moneydashboard/v4/mdv4connect"
@@ -40,62 +40,31 @@ func main() {
 	go core.WarmRateCache(context.Background())
 
 	// server router
-	mux := mux.NewRouter()
+	mux := http.NewServeMux()
 
 	// backend server
 	apiServer := api.NewApiServer(&core)
-
-	var apiPath string
-	var apiHandler http.Handler
-
-	apiPath, apiHandler = mdv4connect.NewMDAccountServiceHandler(apiServer)
-	mux.PathPrefix(apiPath).Handler(apiHandler)
-
-	apiPath, apiHandler = mdv4connect.NewMDAccountGroupServiceHandler(apiServer)
-	mux.PathPrefix(apiPath).Handler(apiHandler)
-
-	apiPath, apiHandler = mdv4connect.NewMDAssetServiceHandler(apiServer)
-	mux.PathPrefix(apiPath).Handler(apiHandler)
-
-	apiPath, apiHandler = mdv4connect.NewMDCategoryServiceHandler(apiServer)
-	mux.PathPrefix(apiPath).Handler(apiHandler)
-
-	apiPath, apiHandler = mdv4connect.NewMDCurrencyServiceHandler(apiServer)
-	mux.PathPrefix(apiPath).Handler(apiHandler)
-
-	apiPath, apiHandler = mdv4connect.NewMDEnvelopeServiceHandler(apiServer)
-	mux.PathPrefix(apiPath).Handler(apiHandler)
-
-	apiPath, apiHandler = mdv4connect.NewMDEnvelopeAllocationServiceHandler(apiServer)
-	mux.PathPrefix(apiPath).Handler(apiHandler)
-
-	apiPath, apiHandler = mdv4connect.NewMDEnvelopeTransferServiceHandler(apiServer)
-	mux.PathPrefix(apiPath).Handler(apiHandler)
-
-	apiPath, apiHandler = mdv4connect.NewMDHoldingServiceHandler(apiServer)
-	mux.PathPrefix(apiPath).Handler(apiHandler)
-
-	apiPath, apiHandler = mdv4connect.NewMDProfileServiceHandler(apiServer)
-	mux.PathPrefix(apiPath).Handler(apiHandler)
-
-	apiPath, apiHandler = mdv4connect.NewMDRateServiceHandler(apiServer)
-	mux.PathPrefix(apiPath).Handler(apiHandler)
-
-	apiPath, apiHandler = mdv4connect.NewMDReportingServiceHandler(apiServer)
-	mux.PathPrefix(apiPath).Handler(apiHandler)
-
-	apiPath, apiHandler = mdv4connect.NewMDTransactionServiceHandler(apiServer)
-	mux.PathPrefix(apiPath).Handler(apiHandler)
-
-	apiPath, apiHandler = mdv4connect.NewMDUserServiceHandler(apiServer)
-	mux.PathPrefix(apiPath).Handler(apiHandler)
+	connectServer := connect.NewServer()
+	mdv4connect.RegisterMDAccountServiceHandler(connectServer, apiServer)
+	mdv4connect.RegisterMDAccountGroupServiceHandler(connectServer, apiServer)
+	mdv4connect.RegisterMDAssetServiceHandler(connectServer, apiServer)
+	mdv4connect.RegisterMDCategoryServiceHandler(connectServer, apiServer)
+	mdv4connect.RegisterMDCurrencyServiceHandler(connectServer, apiServer)
+	mdv4connect.RegisterMDEnvelopeServiceHandler(connectServer, apiServer)
+	mdv4connect.RegisterMDEnvelopeAllocationServiceHandler(connectServer, apiServer)
+	mdv4connect.RegisterMDEnvelopeTransferServiceHandler(connectServer, apiServer)
+	mdv4connect.RegisterMDHoldingServiceHandler(connectServer, apiServer)
+	mdv4connect.RegisterMDProfileServiceHandler(connectServer, apiServer)
+	mdv4connect.RegisterMDRateServiceHandler(connectServer, apiServer)
+	mdv4connect.RegisterMDTransactionServiceHandler(connectServer, apiServer)
+	mdv4connect.RegisterMDUserServiceHandler(connectServer, apiServer)
 
 	// frontend server
 	spaServer := spa.SinglePageApp{
 		ContentBase: cfg.FrontendDistPath,
 		IndexPage:   "index.html",
 	}
-	mux.PathPrefix("/").Handler(spaServer.Handler())
+	mux.Handle("/", spaServer.Handler())
 
 	// actual HTTP server
 	err = http.ListenAndServe("0.0.0.0:8080", mux)

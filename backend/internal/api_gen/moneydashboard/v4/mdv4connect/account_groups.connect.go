@@ -5,164 +5,170 @@
 package mdv4connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v4 "github.com/markormesher/money-dashboard/internal/api_gen/moneydashboard/v4"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// MDAccountGroupServiceName is the fully-qualified name of the MDAccountGroupService service.
 	MDAccountGroupServiceName = "moneydashboard.v4.MDAccountGroupService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// MDAccountGroupServiceGetAccountGroupByIdProcedure is the fully-qualified name of the
+	// MDAccountGroupServiceGetAccountGroupByIdProcedure is the procedure name of the
 	// MDAccountGroupService's GetAccountGroupById RPC.
 	MDAccountGroupServiceGetAccountGroupByIdProcedure = "/moneydashboard.v4.MDAccountGroupService/GetAccountGroupById"
-	// MDAccountGroupServiceGetAllAccountGroupsProcedure is the fully-qualified name of the
+	// MDAccountGroupServiceGetAllAccountGroupsProcedure is the procedure name of the
 	// MDAccountGroupService's GetAllAccountGroups RPC.
 	MDAccountGroupServiceGetAllAccountGroupsProcedure = "/moneydashboard.v4.MDAccountGroupService/GetAllAccountGroups"
-	// MDAccountGroupServiceUpsertAccountGroupProcedure is the fully-qualified name of the
+	// MDAccountGroupServiceUpsertAccountGroupProcedure is the procedure name of the
 	// MDAccountGroupService's UpsertAccountGroup RPC.
 	MDAccountGroupServiceUpsertAccountGroupProcedure = "/moneydashboard.v4.MDAccountGroupService/UpsertAccountGroup"
 )
 
+var (
+	mDAccountGroupServiceGetAccountGroupByIdSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v4.File_moneydashboard_v4_account_groups_proto.Services().ByName("MDAccountGroupService").Methods().ByName("GetAccountGroupById"),
+			Procedure:  MDAccountGroupServiceGetAccountGroupByIdProcedure,
+		}
+	})
+	mDAccountGroupServiceGetAllAccountGroupsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v4.File_moneydashboard_v4_account_groups_proto.Services().ByName("MDAccountGroupService").Methods().ByName("GetAllAccountGroups"),
+			Procedure:  MDAccountGroupServiceGetAllAccountGroupsProcedure,
+		}
+	})
+	mDAccountGroupServiceUpsertAccountGroupSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v4.File_moneydashboard_v4_account_groups_proto.Services().ByName("MDAccountGroupService").Methods().ByName("UpsertAccountGroup"),
+			Procedure:  MDAccountGroupServiceUpsertAccountGroupProcedure,
+		}
+	})
+)
+
 // MDAccountGroupServiceClient is a client for the moneydashboard.v4.MDAccountGroupService service.
 type MDAccountGroupServiceClient interface {
-	GetAccountGroupById(context.Context, *connect.Request[v4.GetAccountGroupByIdRequest]) (*connect.Response[v4.GetAccountGroupByIdResponse], error)
-	GetAllAccountGroups(context.Context, *connect.Request[v4.GetAllAccountGroupsRequest]) (*connect.Response[v4.GetAllAccountGroupsResponse], error)
-	UpsertAccountGroup(context.Context, *connect.Request[v4.UpsertAccountGroupRequest]) (*connect.Response[v4.UpsertAccountGroupResponse], error)
+	GetAccountGroupById(context.Context, *v4.GetAccountGroupByIdRequest) (*v4.GetAccountGroupByIdResponse, error)
+	GetAllAccountGroups(context.Context, *v4.GetAllAccountGroupsRequest) (*v4.GetAllAccountGroupsResponse, error)
+	UpsertAccountGroup(context.Context, *v4.UpsertAccountGroupRequest) (*v4.UpsertAccountGroupResponse, error)
 }
 
 // NewMDAccountGroupServiceClient constructs a client for the
-// moneydashboard.v4.MDAccountGroupService service. By default, it uses the Connect protocol with
-// the binary Protobuf Codec, asks for gzipped responses, and sends uncompressed requests. To use
-// the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewMDAccountGroupServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) MDAccountGroupServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	mDAccountGroupServiceMethods := v4.File_moneydashboard_v4_account_groups_proto.Services().ByName("MDAccountGroupService").Methods()
-	return &mDAccountGroupServiceClient{
-		getAccountGroupById: connect.NewClient[v4.GetAccountGroupByIdRequest, v4.GetAccountGroupByIdResponse](
-			httpClient,
-			baseURL+MDAccountGroupServiceGetAccountGroupByIdProcedure,
-			connect.WithSchema(mDAccountGroupServiceMethods.ByName("GetAccountGroupById")),
-			connect.WithClientOptions(opts...),
-		),
-		getAllAccountGroups: connect.NewClient[v4.GetAllAccountGroupsRequest, v4.GetAllAccountGroupsResponse](
-			httpClient,
-			baseURL+MDAccountGroupServiceGetAllAccountGroupsProcedure,
-			connect.WithSchema(mDAccountGroupServiceMethods.ByName("GetAllAccountGroups")),
-			connect.WithClientOptions(opts...),
-		),
-		upsertAccountGroup: connect.NewClient[v4.UpsertAccountGroupRequest, v4.UpsertAccountGroupResponse](
-			httpClient,
-			baseURL+MDAccountGroupServiceUpsertAccountGroupProcedure,
-			connect.WithSchema(mDAccountGroupServiceMethods.ByName("UpsertAccountGroup")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// mDAccountGroupServiceClient implements MDAccountGroupServiceClient.
-type mDAccountGroupServiceClient struct {
-	getAccountGroupById *connect.Client[v4.GetAccountGroupByIdRequest, v4.GetAccountGroupByIdResponse]
-	getAllAccountGroups *connect.Client[v4.GetAllAccountGroupsRequest, v4.GetAllAccountGroupsResponse]
-	upsertAccountGroup  *connect.Client[v4.UpsertAccountGroupRequest, v4.UpsertAccountGroupResponse]
-}
-
-// GetAccountGroupById calls moneydashboard.v4.MDAccountGroupService.GetAccountGroupById.
-func (c *mDAccountGroupServiceClient) GetAccountGroupById(ctx context.Context, req *connect.Request[v4.GetAccountGroupByIdRequest]) (*connect.Response[v4.GetAccountGroupByIdResponse], error) {
-	return c.getAccountGroupById.CallUnary(ctx, req)
-}
-
-// GetAllAccountGroups calls moneydashboard.v4.MDAccountGroupService.GetAllAccountGroups.
-func (c *mDAccountGroupServiceClient) GetAllAccountGroups(ctx context.Context, req *connect.Request[v4.GetAllAccountGroupsRequest]) (*connect.Response[v4.GetAllAccountGroupsResponse], error) {
-	return c.getAllAccountGroups.CallUnary(ctx, req)
-}
-
-// UpsertAccountGroup calls moneydashboard.v4.MDAccountGroupService.UpsertAccountGroup.
-func (c *mDAccountGroupServiceClient) UpsertAccountGroup(ctx context.Context, req *connect.Request[v4.UpsertAccountGroupRequest]) (*connect.Response[v4.UpsertAccountGroupResponse], error) {
-	return c.upsertAccountGroup.CallUnary(ctx, req)
+// moneydashboard.v4.MDAccountGroupService service. Multiple service clients may share a single
+// connect.Client.
+func NewMDAccountGroupServiceClient(client *connect.Client) MDAccountGroupServiceClient {
+	return &mDAccountGroupServiceClient{client: client}
 }
 
 // MDAccountGroupServiceHandler is an implementation of the moneydashboard.v4.MDAccountGroupService
 // service.
 type MDAccountGroupServiceHandler interface {
-	GetAccountGroupById(context.Context, *connect.Request[v4.GetAccountGroupByIdRequest]) (*connect.Response[v4.GetAccountGroupByIdResponse], error)
-	GetAllAccountGroups(context.Context, *connect.Request[v4.GetAllAccountGroupsRequest]) (*connect.Response[v4.GetAllAccountGroupsResponse], error)
-	UpsertAccountGroup(context.Context, *connect.Request[v4.UpsertAccountGroupRequest]) (*connect.Response[v4.UpsertAccountGroupResponse], error)
+	GetAccountGroupById(context.Context, *v4.GetAccountGroupByIdRequest) (*v4.GetAccountGroupByIdResponse, error)
+	GetAllAccountGroups(context.Context, *v4.GetAllAccountGroupsRequest) (*v4.GetAllAccountGroupsResponse, error)
+	UpsertAccountGroup(context.Context, *v4.UpsertAccountGroupRequest) (*v4.UpsertAccountGroupResponse, error)
 }
 
-// NewMDAccountGroupServiceHandler builds an HTTP handler from the service implementation. It
-// returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewMDAccountGroupServiceHandler(svc MDAccountGroupServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	mDAccountGroupServiceMethods := v4.File_moneydashboard_v4_account_groups_proto.Services().ByName("MDAccountGroupService").Methods()
-	mDAccountGroupServiceGetAccountGroupByIdHandler := connect.NewUnaryHandler(
-		MDAccountGroupServiceGetAccountGroupByIdProcedure,
-		svc.GetAccountGroupById,
-		connect.WithSchema(mDAccountGroupServiceMethods.ByName("GetAccountGroupById")),
-		connect.WithHandlerOptions(opts...),
+// RegisterMDAccountGroupServiceHandler registers svc as the moneydashboard.v4.MDAccountGroupService
+// implementation on server.
+func RegisterMDAccountGroupServiceHandler(server *connect.Server, svc MDAccountGroupServiceHandler) {
+	adapter := mDAccountGroupServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: mDAccountGroupServiceGetAccountGroupByIdSpec(), Handler: adapter.getAccountGroupById},
+		connect.Method{Spec: mDAccountGroupServiceGetAllAccountGroupsSpec(), Handler: adapter.getAllAccountGroups},
+		connect.Method{Spec: mDAccountGroupServiceUpsertAccountGroupSpec(), Handler: adapter.upsertAccountGroup},
 	)
-	mDAccountGroupServiceGetAllAccountGroupsHandler := connect.NewUnaryHandler(
-		MDAccountGroupServiceGetAllAccountGroupsProcedure,
-		svc.GetAllAccountGroups,
-		connect.WithSchema(mDAccountGroupServiceMethods.ByName("GetAllAccountGroups")),
-		connect.WithHandlerOptions(opts...),
-	)
-	mDAccountGroupServiceUpsertAccountGroupHandler := connect.NewUnaryHandler(
-		MDAccountGroupServiceUpsertAccountGroupProcedure,
-		svc.UpsertAccountGroup,
-		connect.WithSchema(mDAccountGroupServiceMethods.ByName("UpsertAccountGroup")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/moneydashboard.v4.MDAccountGroupService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case MDAccountGroupServiceGetAccountGroupByIdProcedure:
-			mDAccountGroupServiceGetAccountGroupByIdHandler.ServeHTTP(w, r)
-		case MDAccountGroupServiceGetAllAccountGroupsProcedure:
-			mDAccountGroupServiceGetAllAccountGroupsHandler.ServeHTTP(w, r)
-		case MDAccountGroupServiceUpsertAccountGroupProcedure:
-			mDAccountGroupServiceUpsertAccountGroupHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedMDAccountGroupServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedMDAccountGroupServiceHandler struct{}
 
-func (UnimplementedMDAccountGroupServiceHandler) GetAccountGroupById(context.Context, *connect.Request[v4.GetAccountGroupByIdRequest]) (*connect.Response[v4.GetAccountGroupByIdResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("moneydashboard.v4.MDAccountGroupService.GetAccountGroupById is not implemented"))
+func (UnimplementedMDAccountGroupServiceHandler) GetAccountGroupById(context.Context, *v4.GetAccountGroupByIdRequest) (*v4.GetAccountGroupByIdResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "moneydashboard.v4.MDAccountGroupService.GetAccountGroupById is not implemented")
 }
 
-func (UnimplementedMDAccountGroupServiceHandler) GetAllAccountGroups(context.Context, *connect.Request[v4.GetAllAccountGroupsRequest]) (*connect.Response[v4.GetAllAccountGroupsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("moneydashboard.v4.MDAccountGroupService.GetAllAccountGroups is not implemented"))
+func (UnimplementedMDAccountGroupServiceHandler) GetAllAccountGroups(context.Context, *v4.GetAllAccountGroupsRequest) (*v4.GetAllAccountGroupsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "moneydashboard.v4.MDAccountGroupService.GetAllAccountGroups is not implemented")
 }
 
-func (UnimplementedMDAccountGroupServiceHandler) UpsertAccountGroup(context.Context, *connect.Request[v4.UpsertAccountGroupRequest]) (*connect.Response[v4.UpsertAccountGroupResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("moneydashboard.v4.MDAccountGroupService.UpsertAccountGroup is not implemented"))
+func (UnimplementedMDAccountGroupServiceHandler) UpsertAccountGroup(context.Context, *v4.UpsertAccountGroupRequest) (*v4.UpsertAccountGroupResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "moneydashboard.v4.MDAccountGroupService.UpsertAccountGroup is not implemented")
+}
+
+type mDAccountGroupServiceClient struct {
+	client *connect.Client
+}
+
+func (c *mDAccountGroupServiceClient) GetAccountGroupById(ctx context.Context, req *v4.GetAccountGroupByIdRequest) (*v4.GetAccountGroupByIdResponse, error) {
+	var res v4.GetAccountGroupByIdResponse
+	if err := c.client.CallUnary(ctx, mDAccountGroupServiceGetAccountGroupByIdSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *mDAccountGroupServiceClient) GetAllAccountGroups(ctx context.Context, req *v4.GetAllAccountGroupsRequest) (*v4.GetAllAccountGroupsResponse, error) {
+	var res v4.GetAllAccountGroupsResponse
+	if err := c.client.CallUnary(ctx, mDAccountGroupServiceGetAllAccountGroupsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *mDAccountGroupServiceClient) UpsertAccountGroup(ctx context.Context, req *v4.UpsertAccountGroupRequest) (*v4.UpsertAccountGroupResponse, error) {
+	var res v4.UpsertAccountGroupResponse
+	if err := c.client.CallUnary(ctx, mDAccountGroupServiceUpsertAccountGroupSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type mDAccountGroupServiceHandler struct{ svc MDAccountGroupServiceHandler }
+
+func (h mDAccountGroupServiceHandler) getAccountGroupById(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v4.GetAccountGroupByIdRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetAccountGroupById(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h mDAccountGroupServiceHandler) getAllAccountGroups(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v4.GetAllAccountGroupsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetAllAccountGroups(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h mDAccountGroupServiceHandler) upsertAccountGroup(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v4.UpsertAccountGroupRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpsertAccountGroup(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

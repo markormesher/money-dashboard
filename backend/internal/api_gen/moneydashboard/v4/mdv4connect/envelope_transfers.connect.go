@@ -5,20 +5,11 @@
 package mdv4connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v4 "github.com/markormesher/money-dashboard/internal/api_gen/moneydashboard/v4"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// MDEnvelopeTransferServiceName is the fully-qualified name of the MDEnvelopeTransferService
@@ -26,206 +17,236 @@ const (
 	MDEnvelopeTransferServiceName = "moneydashboard.v4.MDEnvelopeTransferService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// MDEnvelopeTransferServiceGetEnvelopeTransferByIdProcedure is the fully-qualified name of the
+	// MDEnvelopeTransferServiceGetEnvelopeTransferByIdProcedure is the procedure name of the
 	// MDEnvelopeTransferService's GetEnvelopeTransferById RPC.
 	MDEnvelopeTransferServiceGetEnvelopeTransferByIdProcedure = "/moneydashboard.v4.MDEnvelopeTransferService/GetEnvelopeTransferById"
-	// MDEnvelopeTransferServiceGetEnvelopeTransferPageProcedure is the fully-qualified name of the
+	// MDEnvelopeTransferServiceGetEnvelopeTransferPageProcedure is the procedure name of the
 	// MDEnvelopeTransferService's GetEnvelopeTransferPage RPC.
 	MDEnvelopeTransferServiceGetEnvelopeTransferPageProcedure = "/moneydashboard.v4.MDEnvelopeTransferService/GetEnvelopeTransferPage"
-	// MDEnvelopeTransferServiceUpsertEnvelopeTransferProcedure is the fully-qualified name of the
+	// MDEnvelopeTransferServiceUpsertEnvelopeTransferProcedure is the procedure name of the
 	// MDEnvelopeTransferService's UpsertEnvelopeTransfer RPC.
 	MDEnvelopeTransferServiceUpsertEnvelopeTransferProcedure = "/moneydashboard.v4.MDEnvelopeTransferService/UpsertEnvelopeTransfer"
-	// MDEnvelopeTransferServiceDeleteEnvelopeTransferProcedure is the fully-qualified name of the
+	// MDEnvelopeTransferServiceDeleteEnvelopeTransferProcedure is the procedure name of the
 	// MDEnvelopeTransferService's DeleteEnvelopeTransfer RPC.
 	MDEnvelopeTransferServiceDeleteEnvelopeTransferProcedure = "/moneydashboard.v4.MDEnvelopeTransferService/DeleteEnvelopeTransfer"
-	// MDEnvelopeTransferServiceCloneEnvelopeTransfersProcedure is the fully-qualified name of the
+	// MDEnvelopeTransferServiceCloneEnvelopeTransfersProcedure is the procedure name of the
 	// MDEnvelopeTransferService's CloneEnvelopeTransfers RPC.
 	MDEnvelopeTransferServiceCloneEnvelopeTransfersProcedure = "/moneydashboard.v4.MDEnvelopeTransferService/CloneEnvelopeTransfers"
+)
+
+var (
+	mDEnvelopeTransferServiceGetEnvelopeTransferByIdSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v4.File_moneydashboard_v4_envelope_transfers_proto.Services().ByName("MDEnvelopeTransferService").Methods().ByName("GetEnvelopeTransferById"),
+			Procedure:  MDEnvelopeTransferServiceGetEnvelopeTransferByIdProcedure,
+		}
+	})
+	mDEnvelopeTransferServiceGetEnvelopeTransferPageSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v4.File_moneydashboard_v4_envelope_transfers_proto.Services().ByName("MDEnvelopeTransferService").Methods().ByName("GetEnvelopeTransferPage"),
+			Procedure:  MDEnvelopeTransferServiceGetEnvelopeTransferPageProcedure,
+		}
+	})
+	mDEnvelopeTransferServiceUpsertEnvelopeTransferSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v4.File_moneydashboard_v4_envelope_transfers_proto.Services().ByName("MDEnvelopeTransferService").Methods().ByName("UpsertEnvelopeTransfer"),
+			Procedure:  MDEnvelopeTransferServiceUpsertEnvelopeTransferProcedure,
+		}
+	})
+	mDEnvelopeTransferServiceDeleteEnvelopeTransferSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v4.File_moneydashboard_v4_envelope_transfers_proto.Services().ByName("MDEnvelopeTransferService").Methods().ByName("DeleteEnvelopeTransfer"),
+			Procedure:  MDEnvelopeTransferServiceDeleteEnvelopeTransferProcedure,
+		}
+	})
+	mDEnvelopeTransferServiceCloneEnvelopeTransfersSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v4.File_moneydashboard_v4_envelope_transfers_proto.Services().ByName("MDEnvelopeTransferService").Methods().ByName("CloneEnvelopeTransfers"),
+			Procedure:  MDEnvelopeTransferServiceCloneEnvelopeTransfersProcedure,
+		}
+	})
 )
 
 // MDEnvelopeTransferServiceClient is a client for the moneydashboard.v4.MDEnvelopeTransferService
 // service.
 type MDEnvelopeTransferServiceClient interface {
-	GetEnvelopeTransferById(context.Context, *connect.Request[v4.GetEnvelopeTransferByIdRequest]) (*connect.Response[v4.GetEnvelopeTransferByIdResponse], error)
-	GetEnvelopeTransferPage(context.Context, *connect.Request[v4.GetEnvelopeTransferPageRequest]) (*connect.Response[v4.GetEnvelopeTransferPageResponse], error)
-	UpsertEnvelopeTransfer(context.Context, *connect.Request[v4.UpsertEnvelopeTransferRequest]) (*connect.Response[v4.UpsertEnvelopeTransferResponse], error)
-	DeleteEnvelopeTransfer(context.Context, *connect.Request[v4.DeleteEnvelopeTransferRequest]) (*connect.Response[v4.DeleteEnvelopeTransferResponse], error)
-	CloneEnvelopeTransfers(context.Context, *connect.Request[v4.CloneEnvelopeTransfersRequest]) (*connect.Response[v4.CloneEnvelopeTransfersResponse], error)
+	GetEnvelopeTransferById(context.Context, *v4.GetEnvelopeTransferByIdRequest) (*v4.GetEnvelopeTransferByIdResponse, error)
+	GetEnvelopeTransferPage(context.Context, *v4.GetEnvelopeTransferPageRequest) (*v4.GetEnvelopeTransferPageResponse, error)
+	UpsertEnvelopeTransfer(context.Context, *v4.UpsertEnvelopeTransferRequest) (*v4.UpsertEnvelopeTransferResponse, error)
+	DeleteEnvelopeTransfer(context.Context, *v4.DeleteEnvelopeTransferRequest) (*v4.DeleteEnvelopeTransferResponse, error)
+	CloneEnvelopeTransfers(context.Context, *v4.CloneEnvelopeTransfersRequest) (*v4.CloneEnvelopeTransfersResponse, error)
 }
 
 // NewMDEnvelopeTransferServiceClient constructs a client for the
-// moneydashboard.v4.MDEnvelopeTransferService service. By default, it uses the Connect protocol
-// with the binary Protobuf Codec, asks for gzipped responses, and sends uncompressed requests. To
-// use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or connect.WithGRPCWeb()
-// options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewMDEnvelopeTransferServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) MDEnvelopeTransferServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	mDEnvelopeTransferServiceMethods := v4.File_moneydashboard_v4_envelope_transfers_proto.Services().ByName("MDEnvelopeTransferService").Methods()
-	return &mDEnvelopeTransferServiceClient{
-		getEnvelopeTransferById: connect.NewClient[v4.GetEnvelopeTransferByIdRequest, v4.GetEnvelopeTransferByIdResponse](
-			httpClient,
-			baseURL+MDEnvelopeTransferServiceGetEnvelopeTransferByIdProcedure,
-			connect.WithSchema(mDEnvelopeTransferServiceMethods.ByName("GetEnvelopeTransferById")),
-			connect.WithClientOptions(opts...),
-		),
-		getEnvelopeTransferPage: connect.NewClient[v4.GetEnvelopeTransferPageRequest, v4.GetEnvelopeTransferPageResponse](
-			httpClient,
-			baseURL+MDEnvelopeTransferServiceGetEnvelopeTransferPageProcedure,
-			connect.WithSchema(mDEnvelopeTransferServiceMethods.ByName("GetEnvelopeTransferPage")),
-			connect.WithClientOptions(opts...),
-		),
-		upsertEnvelopeTransfer: connect.NewClient[v4.UpsertEnvelopeTransferRequest, v4.UpsertEnvelopeTransferResponse](
-			httpClient,
-			baseURL+MDEnvelopeTransferServiceUpsertEnvelopeTransferProcedure,
-			connect.WithSchema(mDEnvelopeTransferServiceMethods.ByName("UpsertEnvelopeTransfer")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteEnvelopeTransfer: connect.NewClient[v4.DeleteEnvelopeTransferRequest, v4.DeleteEnvelopeTransferResponse](
-			httpClient,
-			baseURL+MDEnvelopeTransferServiceDeleteEnvelopeTransferProcedure,
-			connect.WithSchema(mDEnvelopeTransferServiceMethods.ByName("DeleteEnvelopeTransfer")),
-			connect.WithClientOptions(opts...),
-		),
-		cloneEnvelopeTransfers: connect.NewClient[v4.CloneEnvelopeTransfersRequest, v4.CloneEnvelopeTransfersResponse](
-			httpClient,
-			baseURL+MDEnvelopeTransferServiceCloneEnvelopeTransfersProcedure,
-			connect.WithSchema(mDEnvelopeTransferServiceMethods.ByName("CloneEnvelopeTransfers")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// mDEnvelopeTransferServiceClient implements MDEnvelopeTransferServiceClient.
-type mDEnvelopeTransferServiceClient struct {
-	getEnvelopeTransferById *connect.Client[v4.GetEnvelopeTransferByIdRequest, v4.GetEnvelopeTransferByIdResponse]
-	getEnvelopeTransferPage *connect.Client[v4.GetEnvelopeTransferPageRequest, v4.GetEnvelopeTransferPageResponse]
-	upsertEnvelopeTransfer  *connect.Client[v4.UpsertEnvelopeTransferRequest, v4.UpsertEnvelopeTransferResponse]
-	deleteEnvelopeTransfer  *connect.Client[v4.DeleteEnvelopeTransferRequest, v4.DeleteEnvelopeTransferResponse]
-	cloneEnvelopeTransfers  *connect.Client[v4.CloneEnvelopeTransfersRequest, v4.CloneEnvelopeTransfersResponse]
-}
-
-// GetEnvelopeTransferById calls
-// moneydashboard.v4.MDEnvelopeTransferService.GetEnvelopeTransferById.
-func (c *mDEnvelopeTransferServiceClient) GetEnvelopeTransferById(ctx context.Context, req *connect.Request[v4.GetEnvelopeTransferByIdRequest]) (*connect.Response[v4.GetEnvelopeTransferByIdResponse], error) {
-	return c.getEnvelopeTransferById.CallUnary(ctx, req)
-}
-
-// GetEnvelopeTransferPage calls
-// moneydashboard.v4.MDEnvelopeTransferService.GetEnvelopeTransferPage.
-func (c *mDEnvelopeTransferServiceClient) GetEnvelopeTransferPage(ctx context.Context, req *connect.Request[v4.GetEnvelopeTransferPageRequest]) (*connect.Response[v4.GetEnvelopeTransferPageResponse], error) {
-	return c.getEnvelopeTransferPage.CallUnary(ctx, req)
-}
-
-// UpsertEnvelopeTransfer calls moneydashboard.v4.MDEnvelopeTransferService.UpsertEnvelopeTransfer.
-func (c *mDEnvelopeTransferServiceClient) UpsertEnvelopeTransfer(ctx context.Context, req *connect.Request[v4.UpsertEnvelopeTransferRequest]) (*connect.Response[v4.UpsertEnvelopeTransferResponse], error) {
-	return c.upsertEnvelopeTransfer.CallUnary(ctx, req)
-}
-
-// DeleteEnvelopeTransfer calls moneydashboard.v4.MDEnvelopeTransferService.DeleteEnvelopeTransfer.
-func (c *mDEnvelopeTransferServiceClient) DeleteEnvelopeTransfer(ctx context.Context, req *connect.Request[v4.DeleteEnvelopeTransferRequest]) (*connect.Response[v4.DeleteEnvelopeTransferResponse], error) {
-	return c.deleteEnvelopeTransfer.CallUnary(ctx, req)
-}
-
-// CloneEnvelopeTransfers calls moneydashboard.v4.MDEnvelopeTransferService.CloneEnvelopeTransfers.
-func (c *mDEnvelopeTransferServiceClient) CloneEnvelopeTransfers(ctx context.Context, req *connect.Request[v4.CloneEnvelopeTransfersRequest]) (*connect.Response[v4.CloneEnvelopeTransfersResponse], error) {
-	return c.cloneEnvelopeTransfers.CallUnary(ctx, req)
+// moneydashboard.v4.MDEnvelopeTransferService service. Multiple service clients may share a single
+// connect.Client.
+func NewMDEnvelopeTransferServiceClient(client *connect.Client) MDEnvelopeTransferServiceClient {
+	return &mDEnvelopeTransferServiceClient{client: client}
 }
 
 // MDEnvelopeTransferServiceHandler is an implementation of the
 // moneydashboard.v4.MDEnvelopeTransferService service.
 type MDEnvelopeTransferServiceHandler interface {
-	GetEnvelopeTransferById(context.Context, *connect.Request[v4.GetEnvelopeTransferByIdRequest]) (*connect.Response[v4.GetEnvelopeTransferByIdResponse], error)
-	GetEnvelopeTransferPage(context.Context, *connect.Request[v4.GetEnvelopeTransferPageRequest]) (*connect.Response[v4.GetEnvelopeTransferPageResponse], error)
-	UpsertEnvelopeTransfer(context.Context, *connect.Request[v4.UpsertEnvelopeTransferRequest]) (*connect.Response[v4.UpsertEnvelopeTransferResponse], error)
-	DeleteEnvelopeTransfer(context.Context, *connect.Request[v4.DeleteEnvelopeTransferRequest]) (*connect.Response[v4.DeleteEnvelopeTransferResponse], error)
-	CloneEnvelopeTransfers(context.Context, *connect.Request[v4.CloneEnvelopeTransfersRequest]) (*connect.Response[v4.CloneEnvelopeTransfersResponse], error)
+	GetEnvelopeTransferById(context.Context, *v4.GetEnvelopeTransferByIdRequest) (*v4.GetEnvelopeTransferByIdResponse, error)
+	GetEnvelopeTransferPage(context.Context, *v4.GetEnvelopeTransferPageRequest) (*v4.GetEnvelopeTransferPageResponse, error)
+	UpsertEnvelopeTransfer(context.Context, *v4.UpsertEnvelopeTransferRequest) (*v4.UpsertEnvelopeTransferResponse, error)
+	DeleteEnvelopeTransfer(context.Context, *v4.DeleteEnvelopeTransferRequest) (*v4.DeleteEnvelopeTransferResponse, error)
+	CloneEnvelopeTransfers(context.Context, *v4.CloneEnvelopeTransfersRequest) (*v4.CloneEnvelopeTransfersResponse, error)
 }
 
-// NewMDEnvelopeTransferServiceHandler builds an HTTP handler from the service implementation. It
-// returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewMDEnvelopeTransferServiceHandler(svc MDEnvelopeTransferServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	mDEnvelopeTransferServiceMethods := v4.File_moneydashboard_v4_envelope_transfers_proto.Services().ByName("MDEnvelopeTransferService").Methods()
-	mDEnvelopeTransferServiceGetEnvelopeTransferByIdHandler := connect.NewUnaryHandler(
-		MDEnvelopeTransferServiceGetEnvelopeTransferByIdProcedure,
-		svc.GetEnvelopeTransferById,
-		connect.WithSchema(mDEnvelopeTransferServiceMethods.ByName("GetEnvelopeTransferById")),
-		connect.WithHandlerOptions(opts...),
+// RegisterMDEnvelopeTransferServiceHandler registers svc as the
+// moneydashboard.v4.MDEnvelopeTransferService implementation on server.
+func RegisterMDEnvelopeTransferServiceHandler(server *connect.Server, svc MDEnvelopeTransferServiceHandler) {
+	adapter := mDEnvelopeTransferServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: mDEnvelopeTransferServiceGetEnvelopeTransferByIdSpec(), Handler: adapter.getEnvelopeTransferById},
+		connect.Method{Spec: mDEnvelopeTransferServiceGetEnvelopeTransferPageSpec(), Handler: adapter.getEnvelopeTransferPage},
+		connect.Method{Spec: mDEnvelopeTransferServiceUpsertEnvelopeTransferSpec(), Handler: adapter.upsertEnvelopeTransfer},
+		connect.Method{Spec: mDEnvelopeTransferServiceDeleteEnvelopeTransferSpec(), Handler: adapter.deleteEnvelopeTransfer},
+		connect.Method{Spec: mDEnvelopeTransferServiceCloneEnvelopeTransfersSpec(), Handler: adapter.cloneEnvelopeTransfers},
 	)
-	mDEnvelopeTransferServiceGetEnvelopeTransferPageHandler := connect.NewUnaryHandler(
-		MDEnvelopeTransferServiceGetEnvelopeTransferPageProcedure,
-		svc.GetEnvelopeTransferPage,
-		connect.WithSchema(mDEnvelopeTransferServiceMethods.ByName("GetEnvelopeTransferPage")),
-		connect.WithHandlerOptions(opts...),
-	)
-	mDEnvelopeTransferServiceUpsertEnvelopeTransferHandler := connect.NewUnaryHandler(
-		MDEnvelopeTransferServiceUpsertEnvelopeTransferProcedure,
-		svc.UpsertEnvelopeTransfer,
-		connect.WithSchema(mDEnvelopeTransferServiceMethods.ByName("UpsertEnvelopeTransfer")),
-		connect.WithHandlerOptions(opts...),
-	)
-	mDEnvelopeTransferServiceDeleteEnvelopeTransferHandler := connect.NewUnaryHandler(
-		MDEnvelopeTransferServiceDeleteEnvelopeTransferProcedure,
-		svc.DeleteEnvelopeTransfer,
-		connect.WithSchema(mDEnvelopeTransferServiceMethods.ByName("DeleteEnvelopeTransfer")),
-		connect.WithHandlerOptions(opts...),
-	)
-	mDEnvelopeTransferServiceCloneEnvelopeTransfersHandler := connect.NewUnaryHandler(
-		MDEnvelopeTransferServiceCloneEnvelopeTransfersProcedure,
-		svc.CloneEnvelopeTransfers,
-		connect.WithSchema(mDEnvelopeTransferServiceMethods.ByName("CloneEnvelopeTransfers")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/moneydashboard.v4.MDEnvelopeTransferService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case MDEnvelopeTransferServiceGetEnvelopeTransferByIdProcedure:
-			mDEnvelopeTransferServiceGetEnvelopeTransferByIdHandler.ServeHTTP(w, r)
-		case MDEnvelopeTransferServiceGetEnvelopeTransferPageProcedure:
-			mDEnvelopeTransferServiceGetEnvelopeTransferPageHandler.ServeHTTP(w, r)
-		case MDEnvelopeTransferServiceUpsertEnvelopeTransferProcedure:
-			mDEnvelopeTransferServiceUpsertEnvelopeTransferHandler.ServeHTTP(w, r)
-		case MDEnvelopeTransferServiceDeleteEnvelopeTransferProcedure:
-			mDEnvelopeTransferServiceDeleteEnvelopeTransferHandler.ServeHTTP(w, r)
-		case MDEnvelopeTransferServiceCloneEnvelopeTransfersProcedure:
-			mDEnvelopeTransferServiceCloneEnvelopeTransfersHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedMDEnvelopeTransferServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedMDEnvelopeTransferServiceHandler struct{}
 
-func (UnimplementedMDEnvelopeTransferServiceHandler) GetEnvelopeTransferById(context.Context, *connect.Request[v4.GetEnvelopeTransferByIdRequest]) (*connect.Response[v4.GetEnvelopeTransferByIdResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("moneydashboard.v4.MDEnvelopeTransferService.GetEnvelopeTransferById is not implemented"))
+func (UnimplementedMDEnvelopeTransferServiceHandler) GetEnvelopeTransferById(context.Context, *v4.GetEnvelopeTransferByIdRequest) (*v4.GetEnvelopeTransferByIdResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "moneydashboard.v4.MDEnvelopeTransferService.GetEnvelopeTransferById is not implemented")
 }
 
-func (UnimplementedMDEnvelopeTransferServiceHandler) GetEnvelopeTransferPage(context.Context, *connect.Request[v4.GetEnvelopeTransferPageRequest]) (*connect.Response[v4.GetEnvelopeTransferPageResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("moneydashboard.v4.MDEnvelopeTransferService.GetEnvelopeTransferPage is not implemented"))
+func (UnimplementedMDEnvelopeTransferServiceHandler) GetEnvelopeTransferPage(context.Context, *v4.GetEnvelopeTransferPageRequest) (*v4.GetEnvelopeTransferPageResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "moneydashboard.v4.MDEnvelopeTransferService.GetEnvelopeTransferPage is not implemented")
 }
 
-func (UnimplementedMDEnvelopeTransferServiceHandler) UpsertEnvelopeTransfer(context.Context, *connect.Request[v4.UpsertEnvelopeTransferRequest]) (*connect.Response[v4.UpsertEnvelopeTransferResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("moneydashboard.v4.MDEnvelopeTransferService.UpsertEnvelopeTransfer is not implemented"))
+func (UnimplementedMDEnvelopeTransferServiceHandler) UpsertEnvelopeTransfer(context.Context, *v4.UpsertEnvelopeTransferRequest) (*v4.UpsertEnvelopeTransferResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "moneydashboard.v4.MDEnvelopeTransferService.UpsertEnvelopeTransfer is not implemented")
 }
 
-func (UnimplementedMDEnvelopeTransferServiceHandler) DeleteEnvelopeTransfer(context.Context, *connect.Request[v4.DeleteEnvelopeTransferRequest]) (*connect.Response[v4.DeleteEnvelopeTransferResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("moneydashboard.v4.MDEnvelopeTransferService.DeleteEnvelopeTransfer is not implemented"))
+func (UnimplementedMDEnvelopeTransferServiceHandler) DeleteEnvelopeTransfer(context.Context, *v4.DeleteEnvelopeTransferRequest) (*v4.DeleteEnvelopeTransferResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "moneydashboard.v4.MDEnvelopeTransferService.DeleteEnvelopeTransfer is not implemented")
 }
 
-func (UnimplementedMDEnvelopeTransferServiceHandler) CloneEnvelopeTransfers(context.Context, *connect.Request[v4.CloneEnvelopeTransfersRequest]) (*connect.Response[v4.CloneEnvelopeTransfersResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("moneydashboard.v4.MDEnvelopeTransferService.CloneEnvelopeTransfers is not implemented"))
+func (UnimplementedMDEnvelopeTransferServiceHandler) CloneEnvelopeTransfers(context.Context, *v4.CloneEnvelopeTransfersRequest) (*v4.CloneEnvelopeTransfersResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "moneydashboard.v4.MDEnvelopeTransferService.CloneEnvelopeTransfers is not implemented")
+}
+
+type mDEnvelopeTransferServiceClient struct {
+	client *connect.Client
+}
+
+func (c *mDEnvelopeTransferServiceClient) GetEnvelopeTransferById(ctx context.Context, req *v4.GetEnvelopeTransferByIdRequest) (*v4.GetEnvelopeTransferByIdResponse, error) {
+	var res v4.GetEnvelopeTransferByIdResponse
+	if err := c.client.CallUnary(ctx, mDEnvelopeTransferServiceGetEnvelopeTransferByIdSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *mDEnvelopeTransferServiceClient) GetEnvelopeTransferPage(ctx context.Context, req *v4.GetEnvelopeTransferPageRequest) (*v4.GetEnvelopeTransferPageResponse, error) {
+	var res v4.GetEnvelopeTransferPageResponse
+	if err := c.client.CallUnary(ctx, mDEnvelopeTransferServiceGetEnvelopeTransferPageSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *mDEnvelopeTransferServiceClient) UpsertEnvelopeTransfer(ctx context.Context, req *v4.UpsertEnvelopeTransferRequest) (*v4.UpsertEnvelopeTransferResponse, error) {
+	var res v4.UpsertEnvelopeTransferResponse
+	if err := c.client.CallUnary(ctx, mDEnvelopeTransferServiceUpsertEnvelopeTransferSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *mDEnvelopeTransferServiceClient) DeleteEnvelopeTransfer(ctx context.Context, req *v4.DeleteEnvelopeTransferRequest) (*v4.DeleteEnvelopeTransferResponse, error) {
+	var res v4.DeleteEnvelopeTransferResponse
+	if err := c.client.CallUnary(ctx, mDEnvelopeTransferServiceDeleteEnvelopeTransferSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *mDEnvelopeTransferServiceClient) CloneEnvelopeTransfers(ctx context.Context, req *v4.CloneEnvelopeTransfersRequest) (*v4.CloneEnvelopeTransfersResponse, error) {
+	var res v4.CloneEnvelopeTransfersResponse
+	if err := c.client.CallUnary(ctx, mDEnvelopeTransferServiceCloneEnvelopeTransfersSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type mDEnvelopeTransferServiceHandler struct {
+	svc MDEnvelopeTransferServiceHandler
+}
+
+func (h mDEnvelopeTransferServiceHandler) getEnvelopeTransferById(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v4.GetEnvelopeTransferByIdRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetEnvelopeTransferById(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h mDEnvelopeTransferServiceHandler) getEnvelopeTransferPage(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v4.GetEnvelopeTransferPageRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetEnvelopeTransferPage(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h mDEnvelopeTransferServiceHandler) upsertEnvelopeTransfer(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v4.UpsertEnvelopeTransferRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpsertEnvelopeTransfer(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h mDEnvelopeTransferServiceHandler) deleteEnvelopeTransfer(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v4.DeleteEnvelopeTransferRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteEnvelopeTransfer(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h mDEnvelopeTransferServiceHandler) cloneEnvelopeTransfers(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v4.CloneEnvelopeTransfersRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CloneEnvelopeTransfers(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }
