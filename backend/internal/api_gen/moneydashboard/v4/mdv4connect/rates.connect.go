@@ -5,163 +5,167 @@
 package mdv4connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v4 "github.com/markormesher/money-dashboard/internal/api_gen/moneydashboard/v4"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// MDRateServiceName is the fully-qualified name of the MDRateService service.
 	MDRateServiceName = "moneydashboard.v4.MDRateService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// MDRateServiceGetLatestRatesProcedure is the fully-qualified name of the MDRateService's
-	// GetLatestRates RPC.
+	// MDRateServiceGetLatestRatesProcedure is the procedure name of the MDRateService's GetLatestRates
+	// RPC.
 	MDRateServiceGetLatestRatesProcedure = "/moneydashboard.v4.MDRateService/GetLatestRates"
-	// MDRateServiceGetHistoricAverageRatesProcedure is the fully-qualified name of the MDRateService's
+	// MDRateServiceGetHistoricAverageRatesProcedure is the procedure name of the MDRateService's
 	// GetHistoricAverageRates RPC.
 	MDRateServiceGetHistoricAverageRatesProcedure = "/moneydashboard.v4.MDRateService/GetHistoricAverageRates"
-	// MDRateServiceUpsertRateProcedure is the fully-qualified name of the MDRateService's UpsertRate
-	// RPC.
+	// MDRateServiceUpsertRateProcedure is the procedure name of the MDRateService's UpsertRate RPC.
 	MDRateServiceUpsertRateProcedure = "/moneydashboard.v4.MDRateService/UpsertRate"
+)
+
+var (
+	mDRateServiceGetLatestRatesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v4.File_moneydashboard_v4_rates_proto.Services().ByName("MDRateService").Methods().ByName("GetLatestRates"),
+			Procedure:  MDRateServiceGetLatestRatesProcedure,
+		}
+	})
+	mDRateServiceGetHistoricAverageRatesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v4.File_moneydashboard_v4_rates_proto.Services().ByName("MDRateService").Methods().ByName("GetHistoricAverageRates"),
+			Procedure:  MDRateServiceGetHistoricAverageRatesProcedure,
+		}
+	})
+	mDRateServiceUpsertRateSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v4.File_moneydashboard_v4_rates_proto.Services().ByName("MDRateService").Methods().ByName("UpsertRate"),
+			Procedure:  MDRateServiceUpsertRateProcedure,
+		}
+	})
 )
 
 // MDRateServiceClient is a client for the moneydashboard.v4.MDRateService service.
 type MDRateServiceClient interface {
-	GetLatestRates(context.Context, *connect.Request[v4.GetLatestRatesRequest]) (*connect.Response[v4.GetLatestRatesResponse], error)
-	GetHistoricAverageRates(context.Context, *connect.Request[v4.GetHistoricAverageRatesRequest]) (*connect.Response[v4.GetHistoricAverageRatesResponse], error)
-	UpsertRate(context.Context, *connect.Request[v4.UpsertRateRequest]) (*connect.Response[v4.UpsertRateResponse], error)
+	GetLatestRates(context.Context, *v4.GetLatestRatesRequest) (*v4.GetLatestRatesResponse, error)
+	GetHistoricAverageRates(context.Context, *v4.GetHistoricAverageRatesRequest) (*v4.GetHistoricAverageRatesResponse, error)
+	UpsertRate(context.Context, *v4.UpsertRateRequest) (*v4.UpsertRateResponse, error)
 }
 
-// NewMDRateServiceClient constructs a client for the moneydashboard.v4.MDRateService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewMDRateServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) MDRateServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	mDRateServiceMethods := v4.File_moneydashboard_v4_rates_proto.Services().ByName("MDRateService").Methods()
-	return &mDRateServiceClient{
-		getLatestRates: connect.NewClient[v4.GetLatestRatesRequest, v4.GetLatestRatesResponse](
-			httpClient,
-			baseURL+MDRateServiceGetLatestRatesProcedure,
-			connect.WithSchema(mDRateServiceMethods.ByName("GetLatestRates")),
-			connect.WithClientOptions(opts...),
-		),
-		getHistoricAverageRates: connect.NewClient[v4.GetHistoricAverageRatesRequest, v4.GetHistoricAverageRatesResponse](
-			httpClient,
-			baseURL+MDRateServiceGetHistoricAverageRatesProcedure,
-			connect.WithSchema(mDRateServiceMethods.ByName("GetHistoricAverageRates")),
-			connect.WithClientOptions(opts...),
-		),
-		upsertRate: connect.NewClient[v4.UpsertRateRequest, v4.UpsertRateResponse](
-			httpClient,
-			baseURL+MDRateServiceUpsertRateProcedure,
-			connect.WithSchema(mDRateServiceMethods.ByName("UpsertRate")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// mDRateServiceClient implements MDRateServiceClient.
-type mDRateServiceClient struct {
-	getLatestRates          *connect.Client[v4.GetLatestRatesRequest, v4.GetLatestRatesResponse]
-	getHistoricAverageRates *connect.Client[v4.GetHistoricAverageRatesRequest, v4.GetHistoricAverageRatesResponse]
-	upsertRate              *connect.Client[v4.UpsertRateRequest, v4.UpsertRateResponse]
-}
-
-// GetLatestRates calls moneydashboard.v4.MDRateService.GetLatestRates.
-func (c *mDRateServiceClient) GetLatestRates(ctx context.Context, req *connect.Request[v4.GetLatestRatesRequest]) (*connect.Response[v4.GetLatestRatesResponse], error) {
-	return c.getLatestRates.CallUnary(ctx, req)
-}
-
-// GetHistoricAverageRates calls moneydashboard.v4.MDRateService.GetHistoricAverageRates.
-func (c *mDRateServiceClient) GetHistoricAverageRates(ctx context.Context, req *connect.Request[v4.GetHistoricAverageRatesRequest]) (*connect.Response[v4.GetHistoricAverageRatesResponse], error) {
-	return c.getHistoricAverageRates.CallUnary(ctx, req)
-}
-
-// UpsertRate calls moneydashboard.v4.MDRateService.UpsertRate.
-func (c *mDRateServiceClient) UpsertRate(ctx context.Context, req *connect.Request[v4.UpsertRateRequest]) (*connect.Response[v4.UpsertRateResponse], error) {
-	return c.upsertRate.CallUnary(ctx, req)
+// NewMDRateServiceClient constructs a client for the moneydashboard.v4.MDRateService service.
+// Multiple service clients may share a single connect.Client.
+func NewMDRateServiceClient(client *connect.Client) MDRateServiceClient {
+	return &mDRateServiceClient{client: client}
 }
 
 // MDRateServiceHandler is an implementation of the moneydashboard.v4.MDRateService service.
 type MDRateServiceHandler interface {
-	GetLatestRates(context.Context, *connect.Request[v4.GetLatestRatesRequest]) (*connect.Response[v4.GetLatestRatesResponse], error)
-	GetHistoricAverageRates(context.Context, *connect.Request[v4.GetHistoricAverageRatesRequest]) (*connect.Response[v4.GetHistoricAverageRatesResponse], error)
-	UpsertRate(context.Context, *connect.Request[v4.UpsertRateRequest]) (*connect.Response[v4.UpsertRateResponse], error)
+	GetLatestRates(context.Context, *v4.GetLatestRatesRequest) (*v4.GetLatestRatesResponse, error)
+	GetHistoricAverageRates(context.Context, *v4.GetHistoricAverageRatesRequest) (*v4.GetHistoricAverageRatesResponse, error)
+	UpsertRate(context.Context, *v4.UpsertRateRequest) (*v4.UpsertRateResponse, error)
 }
 
-// NewMDRateServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewMDRateServiceHandler(svc MDRateServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	mDRateServiceMethods := v4.File_moneydashboard_v4_rates_proto.Services().ByName("MDRateService").Methods()
-	mDRateServiceGetLatestRatesHandler := connect.NewUnaryHandler(
-		MDRateServiceGetLatestRatesProcedure,
-		svc.GetLatestRates,
-		connect.WithSchema(mDRateServiceMethods.ByName("GetLatestRates")),
-		connect.WithHandlerOptions(opts...),
+// RegisterMDRateServiceHandler registers svc as the moneydashboard.v4.MDRateService implementation
+// on server.
+func RegisterMDRateServiceHandler(server *connect.Server, svc MDRateServiceHandler) {
+	adapter := mDRateServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: mDRateServiceGetLatestRatesSpec(), Handler: adapter.getLatestRates},
+		connect.Method{Spec: mDRateServiceGetHistoricAverageRatesSpec(), Handler: adapter.getHistoricAverageRates},
+		connect.Method{Spec: mDRateServiceUpsertRateSpec(), Handler: adapter.upsertRate},
 	)
-	mDRateServiceGetHistoricAverageRatesHandler := connect.NewUnaryHandler(
-		MDRateServiceGetHistoricAverageRatesProcedure,
-		svc.GetHistoricAverageRates,
-		connect.WithSchema(mDRateServiceMethods.ByName("GetHistoricAverageRates")),
-		connect.WithHandlerOptions(opts...),
-	)
-	mDRateServiceUpsertRateHandler := connect.NewUnaryHandler(
-		MDRateServiceUpsertRateProcedure,
-		svc.UpsertRate,
-		connect.WithSchema(mDRateServiceMethods.ByName("UpsertRate")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/moneydashboard.v4.MDRateService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case MDRateServiceGetLatestRatesProcedure:
-			mDRateServiceGetLatestRatesHandler.ServeHTTP(w, r)
-		case MDRateServiceGetHistoricAverageRatesProcedure:
-			mDRateServiceGetHistoricAverageRatesHandler.ServeHTTP(w, r)
-		case MDRateServiceUpsertRateProcedure:
-			mDRateServiceUpsertRateHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedMDRateServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedMDRateServiceHandler struct{}
 
-func (UnimplementedMDRateServiceHandler) GetLatestRates(context.Context, *connect.Request[v4.GetLatestRatesRequest]) (*connect.Response[v4.GetLatestRatesResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("moneydashboard.v4.MDRateService.GetLatestRates is not implemented"))
+func (UnimplementedMDRateServiceHandler) GetLatestRates(context.Context, *v4.GetLatestRatesRequest) (*v4.GetLatestRatesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "moneydashboard.v4.MDRateService.GetLatestRates is not implemented")
 }
 
-func (UnimplementedMDRateServiceHandler) GetHistoricAverageRates(context.Context, *connect.Request[v4.GetHistoricAverageRatesRequest]) (*connect.Response[v4.GetHistoricAverageRatesResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("moneydashboard.v4.MDRateService.GetHistoricAverageRates is not implemented"))
+func (UnimplementedMDRateServiceHandler) GetHistoricAverageRates(context.Context, *v4.GetHistoricAverageRatesRequest) (*v4.GetHistoricAverageRatesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "moneydashboard.v4.MDRateService.GetHistoricAverageRates is not implemented")
 }
 
-func (UnimplementedMDRateServiceHandler) UpsertRate(context.Context, *connect.Request[v4.UpsertRateRequest]) (*connect.Response[v4.UpsertRateResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("moneydashboard.v4.MDRateService.UpsertRate is not implemented"))
+func (UnimplementedMDRateServiceHandler) UpsertRate(context.Context, *v4.UpsertRateRequest) (*v4.UpsertRateResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "moneydashboard.v4.MDRateService.UpsertRate is not implemented")
+}
+
+type mDRateServiceClient struct {
+	client *connect.Client
+}
+
+func (c *mDRateServiceClient) GetLatestRates(ctx context.Context, req *v4.GetLatestRatesRequest) (*v4.GetLatestRatesResponse, error) {
+	var res v4.GetLatestRatesResponse
+	if err := c.client.CallUnary(ctx, mDRateServiceGetLatestRatesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *mDRateServiceClient) GetHistoricAverageRates(ctx context.Context, req *v4.GetHistoricAverageRatesRequest) (*v4.GetHistoricAverageRatesResponse, error) {
+	var res v4.GetHistoricAverageRatesResponse
+	if err := c.client.CallUnary(ctx, mDRateServiceGetHistoricAverageRatesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *mDRateServiceClient) UpsertRate(ctx context.Context, req *v4.UpsertRateRequest) (*v4.UpsertRateResponse, error) {
+	var res v4.UpsertRateResponse
+	if err := c.client.CallUnary(ctx, mDRateServiceUpsertRateSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type mDRateServiceHandler struct{ svc MDRateServiceHandler }
+
+func (h mDRateServiceHandler) getLatestRates(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v4.GetLatestRatesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetLatestRates(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h mDRateServiceHandler) getHistoricAverageRates(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v4.GetHistoricAverageRatesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetHistoricAverageRates(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h mDRateServiceHandler) upsertRate(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v4.UpsertRateRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpsertRate(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }
